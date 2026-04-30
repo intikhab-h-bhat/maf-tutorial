@@ -9,7 +9,7 @@ import asyncio
 import os
 from dotenv import load_dotenv
 
-from agent_framework.azure import AzureOpenAIChatClient
+from agent_framework.openai import OpenAIChatClient
 
 # Load environment variables
 load_dotenv('.env03')
@@ -28,14 +28,14 @@ async def main():
     print("="*70)
     
     # Create agent using direct Azure OpenAI
-    agent = AzureOpenAIChatClient(
-        endpoint=ENDPOINT,
-        deployment_name=DEPLOYMENT,
+    agent = OpenAIChatClient(
+        model=DEPLOYMENT,
+        azure_endpoint=ENDPOINT,
         api_key=API_KEY,
-        api_version=API_VERSION
-    ).create_agent(
+        api_version=API_VERSION,
+    ).as_agent(
         instructions="You are a helpful assistant. Be concise and clear.",
-        name="DirectChatBot"
+        name="DirectChatBot",
     )
     
     print("\n✅ Agent created (temporary, not saved to cloud)")
@@ -47,17 +47,17 @@ async def main():
     while True:
         # Get user input
         user_input = input("You: ")
-        
+
         if user_input.lower() in ['quit', 'exit', 'q']:
             print("\n👋 Goodbye!")
             break
-        
+
         if not user_input.strip():
             continue
-        
+
         # Get streaming response
         print("Agent: ", end="", flush=True)
-        async for chunk in agent.run_stream(user_input):
+        async for chunk in agent.run(user_input, stream=True):
             if chunk.text:
                 print(chunk.text, end="", flush=True)
         print("\n")
